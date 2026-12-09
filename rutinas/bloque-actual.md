@@ -1,7 +1,7 @@
 # Bloque 1 — Hipertrofia + Potencia (Upper / Lower 4 días)
 
 - **Duración:** 6 semanas (Semanas 1-5 acumulación/intensificación + Semana 6 descarga)
-- **Frecuencia:** 4 días/semana (ej. Lun / Mar / Jue / Vie) — 60-75 min por sesión
+- **Frecuencia:** 4 días/semana (Lun / Mar / Jue / Vie) — 60-75 min por sesión
 - **Objetivo:** Ganancia de masa muscular + desarrollo de potencia (tasa de desarrollo de fuerza / RFD)
 - **Nota articular (LCM rodilla derecha):** Alta médica completa. En Semanas 1-2 mantener saltos estrictamente lineales (sin cambios de dirección), priorizar alineación rodilla-pie (evitar valgo dinámico) y frenar o sustituir ante cualquier molestia medial punzante.
 
@@ -17,55 +17,55 @@
 
 ## Día 1 — Lower A (Potencia vertical + Cuádriceps / Cadena anterior)
 
-| Orden | Ejercicio | Series | Reps | RIR / Intención | Descanso | Notas técnicas |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| 1 | **Saltos al cajón (Box Jump)** | 4 | 3 | Máx. velocidad | 2-3 min | Aterrizaje suave y controlado, bajar caminando (no saltar hacia abajo). Controlar valgo en rodilla derecha. |
-| 2 | **Sentadilla trasera con barra (o Hack Squat)** | 4 | 6-8 | RIR 2 → 1 | 3 min | Bajada controlada (2-3 s), subida explosiva. |
-| 3 | **Prensa de piernas (pies bajos/medios)** | 3 | 8-12 | RIR 2 → 1 | 2-2.5 min | Rango completo sin despegar lumbar. |
-| 4 | **Sentadilla búlgara con mancuernas** | 3 | 8-10 c/u | RIR 2 | 90 s | Estabilidad unilateral y control de rodilla derecha. |
-| 5 | **Curl femoral sentado** | 3 | 10-12 | RIR 1-2 | 90 s | Pausa breve en contracción. |
-| 6 | **Elevación de talones de pie (gemelos)** | 4 | 10-15 | RIR 1 | 60-90 s | Pausa de 1-2 s en estiramiento abajo. |
+| Orden | Ejercicio | Series | Reps | % 1RM | RIR / Intención | Descanso | Notas técnicas |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| 1 | **Saltos al cajón (Box Jump)** | 4 | 3 | BW | Máx. velocidad | 2-3 min | Aterrizaje suave y controlado, bajar caminando (no saltar hacia abajo). Controlar valgo en rodilla derecha. |
+| 2 | **Sentadilla trasera con barra (o Hack Squat)** | 4 | 6-8 | 73-80% | RIR 2 → 1 | 3 min | Bajada controlada (2-3 s), subida explosiva. |
+| 3 | **Prensa de piernas (pies bajos/medios)** | 3 | 8-12 | 65-73% | RIR 2 → 1 | 2-2.5 min | Rango completo sin despegar lumbar. |
+| 4 | **Sentadilla búlgara con mancuernas** | 3 | 8-10 c/u | 68-73% | RIR 2 | 90 s | Estabilidad unilateral y control de rodilla derecha. |
+| 5 | **Curl femoral sentado** | 3 | 10-12 | 65-70% | RIR 1-2 | 90 s | Pausa breve en contracción. |
+| 6 | **Elevación de talones de pie (gemelos)** | 4 | 10-15 | 60-68% | RIR 1 | 60-90 s | Pausa de 1-2 s en estiramiento abajo. |
 
 ---
 
 ## Día 2 — Upper A (Potencia de empuje + Empuje/Tracción horizontal)
 
-| Orden | Ejercicio | Series | Reps | RIR / Intención | Descanso | Notas técnicas |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| 1 | **Lanzamiento de balón medicinal desde el pecho (o Press banca dinámico 50-60% 1RM)** | 4 | 4 | Máx. velocidad | 2 min | Foco en aceleración desde el punto muerto. |
-| 2 | **Press banca plano con barra** | 4 | 5-8 | RIR 2 → 1 | 3 min | Pausa controlada en pecho, empuje explosivo. |
-| 3 | **Remo con barra o Remo pecho apoyado (T-bar / máquina)** | 4 | 6-10 | RIR 2 → 1 | 2.5 min | Pecho apoyado preferible si la zona lumbar acumula fatiga. |
-| 4 | **Press inclinado con mancuernas (30°)** | 3 | 8-12 | RIR 1-2 | 2 min | Rango completo, escápulas estables. |
-| 5 | **Elevaciones laterales con mancuernas o polea** | 4 | 12-15 | RIR 1 | 60-90 s | Control en excéntrica, sin balanceo excesivo. |
-| 6 | **Extensión de tríceps en polea sobre cabeza (cuerda)** | 3 | 10-12 | RIR 1 | 60-90 s | Enfoque en cabeza larga en estiramiento. |
-| 7 | **Curl de bíceps con barra Z o mancuernas** | 3 | 8-12 | RIR 1 | 60-90 s | Codos fijos. |
+| Orden | Ejercicio | Series | Reps | % 1RM | RIR / Intención | Descanso | Notas técnicas |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| 1 | **Lanzamiento balón medicinal pecho (o Press dinámico)** | 4 | 4 | 50-60% | Máx. velocidad | 2 min | Foco en aceleración desde el punto muerto. |
+| 2 | **Press banca plano con barra** | 4 | 5-8 | 75-82% | RIR 2 → 1 | 3 min | Pausa controlada en pecho, empuje explosivo. |
+| 3 | **Remo con barra o Remo pecho apoyado (T-bar / máquina)** | 4 | 6-10 | 70-78% | RIR 2 → 1 | 2.5 min | Pecho apoyado preferible si la zona lumbar acumula fatiga. |
+| 4 | **Press inclinado con mancuernas (30°)** | 3 | 8-12 | 65-73% | RIR 1-2 | 2 min | Rango completo, escápulas estables. |
+| 5 | **Elevaciones laterales con mancuernas o polea** | 4 | 12-15 | 58-65% | RIR 1 | 60-90 s | Control en excéntrica, sin balanceo excesivo. |
+| 6 | **Extensión de tríceps en polea sobre cabeza (cuerda)** | 3 | 10-12 | 65-70% | RIR 1 | 60-90 s | Enfoque en cabeza larga en estiramiento. |
+| 7 | **Curl de bíceps con barra Z o mancuernas** | 3 | 8-12 | 65-73% | RIR 1 | 60-90 s | Codos fijos. |
 
 ---
 
 ## Día 3 — Lower B (Potencia de cadera + Cadena posterior)
 
-| Orden | Ejercicio | Series | Reps | RIR / Intención | Descanso | Notas técnicas |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| 1 | **Broad Jump (salto horizontal) o Kettlebell Swing explosivo** | 4 | 3-4 (jump) / 6 (swing) | Máx. velocidad | 2-3 min | Si optás por Broad Jump, aterrizaje firme en dos pies sin colapso medial de rodilla. |
-| 2 | **Peso muerto rumano (RDL) con barra** | 4 | 6-8 | RIR 2 → 1 | 3 min | Bisagra de cadera, tensión constante en isquios y glúteos. |
-| 3 | **Zancadas caminando o Step-Up controlado con mancuernas** | 3 | 8-10 c/u | RIR 2 | 2 min | Trabajo unilateral de estabilidad de cadera y rodilla. |
-| 4 | **Extensión de cuádriceps en máquina** | 3 | 10-15 | RIR 1 | 90 s | Controlado, sin tirones en la salida. |
-| 5 | **Curl femoral tumbado** | 3 | 10-12 | RIR 1 | 90 s | Cadera pegada al banco. |
-| 6 | **Pallof Press en polea (anti-rotación)** | 3 | 10-12 c/u | RIR 2 | 60 s | Estabilidad de core para transferencia de fuerza/potencia. |
+| Orden | Ejercicio | Series | Reps | % 1RM | RIR / Intención | Descanso | Notas técnicas |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| 1 | **Broad Jump (salto horizontal) o Kettlebell Swing** | 4 | 3-4 / 6 | BW / 30% | Máx. velocidad | 2-3 min | En Broad Jump, aterrizaje firme en dos pies sin colapso medial de rodilla. |
+| 2 | **Peso muerto rumano (RDL) con barra** | 4 | 6-8 | 73-80% | RIR 2 → 1 | 3 min | Bisagra de cadera, tensión constante en isquios y glúteos. |
+| 3 | **Zancadas caminando o Step-Up controlado con mancuernas** | 3 | 8-10 c/u | 68-73% | RIR 2 | 2 min | Trabajo unilateral de estabilidad de cadera y rodilla. |
+| 4 | **Extensión de cuádriceps en máquina** | 3 | 10-15 | 60-68% | RIR 1 | 90 s | Controlado, sin tirones en la salida. |
+| 5 | **Curl femoral tumbado** | 3 | 10-12 | 65-70% | RIR 1 | 90 s | Cadera pegada al banco. |
+| 6 | **Pallof Press en polea (anti-rotación)** | 3 | 10-12 c/u | Moderado | RIR 2 | 60 s | Estabilidad de core para transferencia de fuerza/potencia. |
 
 ---
 
 ## Día 4 — Upper B (Potencia de tracción/vertical + Vertical/Horizontal)
 
-| Orden | Ejercicio | Series | Reps | RIR / Intención | Descanso | Notas técnicas |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| 1 | **Slam con balón medicinal o Dominadas explosivas (peso corporal)** | 4 | 4-5 | Máx. velocidad | 2 min | Máxima intención concéntrica, sin llegar a fatiga. |
-| 2 | **Dominadas lastradas o Jalón al pecho pesado** | 4 | 6-8 | RIR 2 → 1 | 2.5-3 min | Rango completo, controlar bajada. |
-| 3 | **Press militar con barra o mancuernas sentado** | 4 | 6-10 | RIR 2 → 1 | 2.5 min | Core firme, sin hiperextender lumbar. |
-| 4 | **Remo en polea baja (agarre neutro o ancho)** | 3 | 10-12 | RIR 1-2 | 2 min | Retracción escapular completa. |
-| 5 | **Cruces en polea o Peck Deck** | 3 | 10-15 | RIR 1 | 90 s | Tensión constante en pectoral. |
-| 6 | **Face Pull o Pájaros en máquina (deltoides posterior)** | 3 | 12-15 | RIR 1 | 60-90 s | Salud de hombro y balance postural. |
-| 7 | **Curl martillo + Press francés (superserie opcional)** | 3 | 10-12 | RIR 1 | 60-90 s | Ahorro de tiempo manteniendo volumen de brazos. |
+| Orden | Ejercicio | Series | Reps | % 1RM | RIR / Intención | Descanso | Notas técnicas |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| 1 | **Slam con balón medicinal o Dominadas explosivas** | 4 | 4-5 | BW / MedBall | Máx. velocidad | 2 min | Máxima intención concéntrica, sin llegar a fatiga. |
+| 2 | **Dominadas lastradas o Jalón al pecho pesado** | 4 | 6-8 | 73-80% | RIR 2 → 1 | 2.5-3 min | Rango completo, controlar bajada. |
+| 3 | **Press militar con barra o mancuernas sentado** | 4 | 6-10 | 70-78% | RIR 2 → 1 | 2.5 min | Core firme, sin hiperextender lumbar. |
+| 4 | **Remo en polea baja (agarre neutro o ancho)** | 3 | 10-12 | 65-70% | RIR 1-2 | 2 min | Retracción escapular completa. |
+| 5 | **Cruces en polea o Peck Deck** | 3 | 10-15 | 60-68% | RIR 1 | 90 s | Tensión constante en pectoral. |
+| 6 | **Face Pull o Pájaros en máquina (deltoides posterior)** | 3 | 12-15 | 58-65% | RIR 1 | 60-90 s | Salud de hombro y balance postural. |
+| 7 | **Curl martillo + Press francés (superserie opcional)** | 3 | 10-12 | 65-70% | RIR 1 | 60-90 s | Ahorro de tiempo manteniendo volumen de brazos. |
 
 ---
 
