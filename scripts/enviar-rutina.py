@@ -26,6 +26,7 @@ import smtplib
 import ssl
 import sys
 import textwrap
+import unicodedata
 import urllib.parse
 from email.message import EmailMessage
 from pathlib import Path
@@ -211,7 +212,9 @@ def render_routine_png(title: str, exercises: list[dict[str, str]], today_str: s
         card_h = max(124, text_h)
         card_specs.append((ex, title_lines, note_lines, pct_prog, card_h))
 
-    header_h = 132
+    # Header
+    title_lines_hdr = textwrap.wrap(title, width=52) or [title]
+    header_h = 42 + len(title_lines_hdr) * 42 + 44
     gap = 18
     body_h = sum(c[4] for c in card_specs) + gap * max(0, len(card_specs) - 1)
     total_h = pad + header_h + body_h + pad
@@ -219,13 +222,14 @@ def render_routine_png(title: str, exercises: list[dict[str, str]], today_str: s
     img = Image.new("RGB", (width, total_h), bg_color)
     draw = ImageDraw.Draw(img)
 
-    # Header
     y = pad
     draw.rounded_rectangle([pad, y, pad + 355, y + 30], radius=15, fill=pill_red_bg)
     draw.text((pad + 14, y + 5), "BLOQUE 1 · HIPERTROFIA + POTENCIA", font=f_badge, fill=accent)
     y += 42
-    draw.text((pad, y), title, font=f_title, fill=text_main)
-    y += 48
+    for tl in title_lines_hdr:
+        draw.text((pad, y), tl, font=f_title, fill=text_main)
+        y += 42
+    y += 6
     draw.text(
         (pad, y),
         f"Fecha: {today_str}   |   Calentamiento: 8-10 min (bici/remo + movilidad + aproximacion)",
@@ -280,31 +284,77 @@ def render_routine_png(title: str, exercises: list[dict[str, str]], today_str: s
     return buf.getvalue()
 
 
+def svg_icon_html(kind: str) -> str:
+    a, t = "#ef4444", "#fafaf9"
+    icons = {
+        "boxjump": f'<svg viewBox="0 0 80 80" width="56" height="56"><rect x="44" y="42" width="26" height="28" rx="3" fill="none" stroke="{a}" stroke-width="3"/><circle cx="26" cy="20" r="6" fill="{t}"/><path d="M26 27 L30 40 L18 52 M30 40 L40 48 M26 30 L38 24" stroke="{t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+        "squat": f'<svg viewBox="0 0 80 80" width="56" height="56"><line x1="12" y1="26" x2="68" y2="26" stroke="{a}" stroke-width="3.5" stroke-linecap="round"/><rect x="14" y="19" width="5" height="14" rx="1.5" fill="{a}"/><rect x="61" y="19" width="5" height="14" rx="1.5" fill="{a}"/><circle cx="40" cy="18" r="6" fill="{t}"/><path d="M40 26 L40 44 L28 54 L30 68 M40 44 L52 54 L50 68" stroke="{t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+        "legpress": f'<svg viewBox="0 0 80 80" width="56" height="56"><line x1="14" y1="62" x2="40" y2="62" stroke="{a}" stroke-width="3.5" stroke-linecap="round"/><line x1="56" y1="18" x2="68" y2="34" stroke="{a}" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="48" r="5.5" fill="{t}"/><path d="M27 52 L40 56 L48 40 L60 28" stroke="{t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+        "bulgarian": f'<svg viewBox="0 0 80 80" width="56" height="56"><rect x="10" y="50" width="18" height="18" rx="3" fill="none" stroke="{a}" stroke-width="3"/><circle cx="44" cy="18" r="5.5" fill="{t}"/><path d="M44 25 L44 44 L56 54 L56 68 M44 44 L28 50 L20 50" stroke="{t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+        "legcurl": f'<svg viewBox="0 0 80 80" width="56" height="56"><path d="M16 48 L48 48 M20 26 L20 48" stroke="{a}" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="24" r="5.5" fill="{t}"/><path d="M26 30 L26 44 L48 44 L44 64" stroke="{t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+        "calf": f'<svg viewBox="0 0 80 80" width="56" height="56"><rect x="26" y="62" width="28" height="8" rx="2" fill="none" stroke="{a}" stroke-width="3"/><circle cx="40" cy="16" r="5.5" fill="{t}"/><path d="M40 23 L40 44 L36 60 M40 44 L44 60" stroke="{t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+        "press": f'<svg viewBox="0 0 80 80" width="56" height="56"><line x1="14" y1="56" x2="66" y2="56" stroke="{a}" stroke-width="3.5" stroke-linecap="round"/><line x1="24" y1="24" x2="52" y2="24" stroke="{a}" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="46" r="5" fill="{t}"/><path d="M28 50 L56 50 M38 50 L38 24" stroke="{t}" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>',
+        "pull": f'<svg viewBox="0 0 80 80" width="56" height="56"><line x1="16" y1="18" x2="64" y2="18" stroke="{a}" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="30" r="5.5" fill="{t}"/><path d="M40 36 L40 58 L32 72 M40 58 L48 72 M40 40 L24 18 M40 40 L56 18" stroke="{t}" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>',
+    }
+    return icons.get(kind, icons["squat"])
+
+
 def build_interactive_html(title: str, exercises: list[dict[str, str]], today_str: str) -> str:
-    """Genera un archivo HTML autocontenido (offline) en tema carbon + rojo para registrar cada serie."""
+    """Genera un archivo HTML autocontenido (offline) renderizado estaticamente para que funcione incluso en iPhone/iOS."""
     ex_payload = []
-    for ex in exercises:
+    cards_html_parts: list[str] = []
+
+    for idx, ex in enumerate(exercises):
         num_sets = parse_series_count(ex["series"])
         set_pcts = compute_set_percentages(ex["pct"], num_sets)
         yt_query = urllib.parse.quote_plus(f"{ex['ejercicio']} tecnica gym")
+        yt_url = f"https://www.youtube.com/results?search_query={yt_query}"
+        icon_kind = classify_icon(ex["ejercicio"])
+
         ex_payload.append(
             {
                 "orden": ex["orden"],
-                "icon": classify_icon(ex["ejercicio"]),
                 "ejercicio": ex["ejercicio"],
                 "series": num_sets,
                 "reps": ex["reps"],
-                "pct": ex["pct"],
                 "set_pcts": set_pcts,
-                "descanso": ex["descanso"],
-                "notas": ex["notas"],
-                "yt": f"https://www.youtube.com/results?search_query={yt_query}",
             }
+        )
+
+        set_rows = []
+        for s in range(num_sets):
+            target_pct = html.escape(set_pcts[s])
+            reps_ph = html.escape(f"reps ({ex['reps']})")
+            set_rows.append(
+                f"""          <div class="set-row">
+            <span class="set-label">Serie {s + 1}</span>
+            <span class="pct-pill">{target_pct}</span>
+            <input data-ex="{idx}" data-set="{s}" data-f="kg" type="text" placeholder="kg" />
+            <input data-ex="{idx}" data-set="{s}" data-f="reps" type="text" placeholder="{reps_ph}" />
+          </div>"""
+            )
+
+        notas_part = f" · {html.escape(ex['notas'])}" if ex["notas"] else ""
+        cards_html_parts.append(
+            f"""      <div class="card">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
+          <div style="background:#261e1e;border-radius:10px;padding:4px;flex-shrink:0;">{svg_icon_html(icon_kind)}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="ex-head" style="margin-bottom:2px;">
+              <div class="ex-title"><span>{html.escape(ex['orden'])}.</span> {html.escape(ex['ejercicio'])}</div>
+              <a class="yt" href="{yt_url}" target="_blank">YouTube ↗</a>
+            </div>
+            <div class="meta" style="margin-bottom:0;">{num_sets} x {html.escape(ex['reps'])} · Desc: {html.escape(ex['descanso'])}{notas_part}</div>
+          </div>
+        </div>
+{chr(10).join(set_rows)}
+      </div>"""
         )
 
     ex_json = json.dumps(ex_payload, ensure_ascii=False)
     safe_title = html.escape(title)
     safe_date = html.escape(today_str)
+    static_cards_html = "\n".join(cards_html_parts)
 
     return f"""<!DOCTYPE html>
 <html lang="es">
@@ -416,7 +466,7 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
   <div class="wrap">
     <div class="badge">PLANILLA INTERACTIVA · {safe_date}</div>
     <h1>{safe_title}</h1>
-    <p class="sub">Completá cada serie en el gym (funciona sin internet) y al terminar tocá <b>Copiar registro</b>.</p>
+    <p class="sub">Abrí este archivo en <b>Safari / Chrome</b> para usar el botón <b>Copiar registro</b> al terminar.</p>
 
     <div class="card">
       <div class="grid2">
@@ -431,7 +481,9 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
       </div>
     </div>
 
-    <div id="exercises"></div>
+    <div id="exercises">
+{static_cards_html}
+    </div>
 
     <div class="actions">
       <button class="btn-primary" onclick="copiarResumen()">Copiar registro</button>
@@ -446,52 +498,6 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
     const DATE = {json.dumps(today_str, ensure_ascii=False)};
     const EXERCISES = {ex_json};
 
-    function svgIcon(type) {{
-      const a = "#ef4444", t = "#fafaf9";
-      const icons = {{
-        boxjump: `<svg viewBox="0 0 80 80" width="56" height="56"><rect x="44" y="42" width="26" height="28" rx="3" fill="none" stroke="${{a}}" stroke-width="3"/><circle cx="26" cy="20" r="6" fill="${{t}}"/><path d="M26 27 L30 40 L18 52 M30 40 L40 48 M26 30 L38 24" stroke="${{t}}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-        squat: `<svg viewBox="0 0 80 80" width="56" height="56"><line x1="12" y1="26" x2="68" y2="26" stroke="${{a}}" stroke-width="3.5" stroke-linecap="round"/><rect x="14" y="19" width="5" height="14" rx="1.5" fill="${{a}}"/><rect x="61" y="19" width="5" height="14" rx="1.5" fill="${{a}}"/><circle cx="40" cy="18" r="6" fill="${{t}}"/><path d="M40 26 L40 44 L28 54 L30 68 M40 44 L52 54 L50 68" stroke="${{t}}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-        legpress: `<svg viewBox="0 0 80 80" width="56" height="56"><line x1="14" y1="62" x2="40" y2="62" stroke="${{a}}" stroke-width="3.5" stroke-linecap="round"/><line x1="56" y1="18" x2="68" y2="34" stroke="${{a}}" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="48" r="5.5" fill="${{t}}"/><path d="M27 52 L40 56 L48 40 L60 28" stroke="${{t}}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-        bulgarian: `<svg viewBox="0 0 80 80" width="56" height="56"><rect x="10" y="50" width="18" height="18" rx="3" fill="none" stroke="${{a}}" stroke-width="3"/><circle cx="44" cy="18" r="5.5" fill="${{t}}"/><path d="M44 25 L44 44 L56 54 L56 68 M44 44 L28 50 L20 50" stroke="${{t}}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-        legcurl: `<svg viewBox="0 0 80 80" width="56" height="56"><path d="M16 48 L48 48 M20 26 L20 48" stroke="${{a}}" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="24" r="5.5" fill="${{t}}"/><path d="M26 30 L26 44 L48 44 L44 64" stroke="${{t}}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-        calf: `<svg viewBox="0 0 80 80" width="56" height="56"><rect x="26" y="62" width="28" height="8" rx="2" fill="none" stroke="${{a}}" stroke-width="3"/><circle cx="40" cy="16" r="5.5" fill="${{t}}"/><path d="M40 23 L40 44 L36 60 M40 44 L44 60" stroke="${{t}}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-        press: `<svg viewBox="0 0 80 80" width="56" height="56"><line x1="14" y1="56" x2="66" y2="56" stroke="${{a}}" stroke-width="3.5" stroke-linecap="round"/><line x1="24" y1="24" x2="52" y2="24" stroke="${{a}}" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="46" r="5" fill="${{t}}"/><path d="M28 50 L56 50 M38 50 L38 24" stroke="${{t}}" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`,
-        pull: `<svg viewBox="0 0 80 80" width="56" height="56"><line x1="16" y1="18" x2="64" y2="18" stroke="${{a}}" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="30" r="5.5" fill="${{t}}"/><path d="M40 36 L40 58 L32 72 M40 58 L48 72 M40 40 L24 18 M40 40 L56 18" stroke="${{t}}" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`
-      }};
-      return icons[type] || icons.squat;
-    }}
-
-    const container = document.getElementById("exercises");
-    EXERCISES.forEach((ex, idx) => {{
-      const card = document.createElement("div");
-      card.className = "card";
-      let setsHtml = "";
-      for (let s = 0; s < ex.series; s++) {{
-        const targetPct = ex.set_pcts[s] || ex.pct;
-        setsHtml += `
-          <div class="set-row">
-            <span class="set-label">Serie ${{s + 1}}</span>
-            <span class="pct-pill">${{targetPct}}</span>
-            <input data-ex="${{idx}}" data-set="${{s}}" data-f="kg" type="text" placeholder="kg" />
-            <input data-ex="${{idx}}" data-set="${{s}}" data-f="reps" type="text" placeholder="reps (${{ex.reps}})" />
-          </div>`;
-      }}
-      card.innerHTML = `
-        <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
-          <div style="background:#261e1e;border-radius:10px;padding:4px;flex-shrink:0;">${{svgIcon(ex.icon)}}</div>
-          <div style="flex:1;min-width:0;">
-            <div class="ex-head" style="margin-bottom:2px;">
-              <div class="ex-title"><span>${{ex.orden}}.</span> ${{ex.ejercicio}}</div>
-              <a class="yt" href="${{ex.yt}}" target="_blank">YouTube ↗</a>
-            </div>
-            <div class="meta" style="margin-bottom:0;">${{ex.series}} x ${{ex.reps}} · Desc: ${{ex.descanso}}${{ex.notas ? " · " + ex.notas : ""}}</div>
-          </div>
-        </div>
-        ${{setsHtml}}
-      `;
-      container.appendChild(card);
-    }});
-
     function buildText() {{
       const peso = document.getElementById("peso").value.trim() || "__";
       const rod = document.getElementById("rodilla").value.trim() || "__";
@@ -505,7 +511,7 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
         for (let s = 0; s < ex.series; s++) {{
           const kg = document.querySelector(`[data-ex="${{idx}}"][data-set="${{s}}"][data-f="kg"]`).value.trim() || "__";
           const reps = document.querySelector(`[data-ex="${{idx}}"][data-set="${{s}}"][data-f="reps"]`).value.trim() || "__";
-          const pct = ex.set_pcts[s] || ex.pct;
+          const pct = ex.set_pcts[s] || "";
           lines.push(`   - Serie ${{s + 1}} (${{pct}}): ${{kg}} kg x ${{reps}} reps`);
         }}
       }});
@@ -565,13 +571,8 @@ def send_gmail(
     msg.add_alternative(
         f"""<!DOCTYPE html>
 <html>
-<body style="margin:0;padding:16px;background:#121010;color:#fafaf9;font-family:Arial,sans-serif;">
-  <div style="max-width:720px;margin:0 auto;">
-    <p style="margin:0 0 12px;font-size:14px;color:#a8a29e;">
-      Abrí el adjunto <strong style="color:#fca5a5;">registro-{html.escape(day_slug)}.html</strong> en tu celular para anotar cada serie.
-    </p>
-    <img src="cid:rutina_png" alt="{html.escape(title)}" style="width:100%;height:auto;border-radius:12px;display:block;" />
-  </div>
+<body style="margin:0;padding:0;background:#121010;">
+  <img src="cid:rutina_png" alt="{html.escape(title)}" style="width:100%;max-width:720px;height:auto;display:block;margin:0 auto;" />
 </body>
 </html>""",
         subtype="html",
@@ -611,7 +612,8 @@ def main() -> int:
     markdown_text = RUTINA_PATH.read_text(encoding="utf-8")
     title, exercises = extract_day_section(markdown_text, day_label)
     today_str = now_arg.strftime("%d/%m/%Y")
-    day_slug = re.sub(r"[^a-z0-9]+", "-", day_label.lower()).strip("-")
+    ascii_day = unicodedata.normalize("NFKD", day_label).encode("ascii", "ignore").decode("ascii")
+    day_slug = re.sub(r"[^a-z0-9]+", "-", ascii_day.lower()).strip("-")
 
     png_bytes = render_routine_png(title, exercises, today_str)
     html_log = build_interactive_html(title, exercises, today_str)
