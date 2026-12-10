@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Lee rutinas/bloque-actual.md, genera:
-  1) Una tarjeta PNG en tema carbon + rojo (sin RIR)
-  2) Una planilla interactiva HTML por serie (con % 1RM progresivo por serie y link a YouTube)
-y envia ambos por Gmail SMTP.
+"""Lee rutinas/bloque-actual.md, genera la planilla web interactiva (site/index.html)
+y envia una notificacion por Gmail con un boton directo para abrirla en Chrome/Safari.
 
-Dependencia externa unica: Pillow (instalada en GitHub Actions).
-Variables de entorno requeridas:
-  - GMAIL_USER         (tu cuenta de Gmail, ej: tobias.quaranta0@gmail.com)
-  - GMAIL_APP_PASSWORD (contrasena de aplicacion de 16 caracteres de Google)
+Sin dependencias externas (solo biblioteca estandar de Python).
+Variables de entorno requeridas para enviar mail:
+  - GMAIL_USER
+  - GMAIL_APP_PASSWORD
 Opcionales:
-  - GMAIL_TO           (destinatario; si se omite se envia al mismo GMAIL_USER)
-  - DIA                ("Día 1", "Día 2", "Día 3", "Día 4" para sobrescribir el dia actual)
+  - GMAIL_TO        (destinatario; por defecto GMAIL_USER)
+  - PAGES_URL       (URL de GitHub Pages, por defecto https://tobiasquaranta.github.io/personal-trainer/)
+  - DIA             ("Día 1", "Día 2", "Día 3", "Día 4" para sobrescribir el dia actual)
 """
 
 from __future__ import annotations
@@ -18,22 +17,18 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import html
-import io
 import json
 import os
 import re
 import smtplib
 import ssl
 import sys
-import textwrap
-import unicodedata
 import urllib.parse
 from email.message import EmailMessage
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
-
 ARG_TZ = dt.timezone(dt.timedelta(hours=-3))
+DEFAULT_PAGES_URL = "https://tobiasquaranta.github.io/personal-trainer/"
 
 WEEKDAY_TO_DAY = {
     0: "Día 1",  # Lunes
@@ -94,24 +89,6 @@ def compute_set_percentages(pct_str: str, num_sets: int) -> list[str]:
     return [f"{round(low + step * i)}%" for i in range(num_sets)]
 
 
-def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    candidates = (
-        [
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "C:/Windows/Fonts/arialbd.ttf",
-        ]
-        if bold
-        else [
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-            "C:/Windows/Fonts/arial.ttf",
-        ]
-    )
-    for path in candidates:
-        if Path(path).exists():
-            return ImageFont.truetype(path, size=size)
-    return ImageFont.load_default()
-
-
 def classify_icon(exercise_name: str) -> str:
     n = exercise_name.lower()
     if any(k in n for k in ("salto", "jump", "swing")):
@@ -131,159 +108,6 @@ def classify_icon(exercise_name: str) -> str:
     return "squat"
 
 
-def draw_stickman(draw: ImageDraw.ImageDraw, kind: str, x: int, y: int, accent: tuple[int, int, int], fg: tuple[int, int, int]) -> None:
-    """Dibuja un stickman minimalista de 84x84 px en la tarjeta PNG."""
-    draw.rounded_rectangle([x, y, x + 84, y + 84], radius=12, fill=(38, 30, 30))
-    if kind == "boxjump":
-        draw.rectangle([x + 48, y + 46, x + 74, y + 74], outline=accent, width=3)
-        draw.ellipse([x + 22, y + 14, x + 34, y + 26], fill=fg)
-        draw.line([x + 28, y + 26, x + 32, y + 42, x + 20, y + 56], fill=fg, width=4)
-        draw.line([x + 32, y + 42, x + 44, y + 50], fill=fg, width=4)
-        draw.line([x + 28, y + 32, x + 42, y + 24], fill=fg, width=3)
-    elif kind == "legpress":
-        draw.line([x + 14, y + 66, x + 44, y + 66], fill=accent, width=4)
-        draw.line([x + 58, y + 18, x + 72, y + 36], fill=accent, width=5)
-        draw.ellipse([x + 18, y + 44, x + 29, y + 55], fill=fg)
-        draw.line([x + 28, y + 54, x + 42, y + 58, x + 50, y + 42, x + 64, y + 28], fill=fg, width=4)
-    elif kind == "bulgarian":
-        draw.rectangle([x + 10, y + 54, x + 28, y + 72], outline=accent, width=3)
-        draw.ellipse([x + 42, y + 14, x + 54, y + 26], fill=fg)
-        draw.line([x + 48, y + 26, x + 48, y + 48, x + 62, y + 58, x + 62, y + 72], fill=fg, width=4)
-        draw.line([x + 48, y + 48, x + 30, y + 54, x + 22, y + 54], fill=fg, width=4)
-    elif kind == "legcurl":
-        draw.line([x + 16, y + 50, x + 52, y + 50], fill=accent, width=4)
-        draw.line([x + 20, y + 26, x + 20, y + 50], fill=accent, width=4)
-        draw.ellipse([x + 24, y + 18, x + 35, y + 29], fill=fg)
-        draw.line([x + 29, y + 29, x + 29, y + 46, x + 52, y + 46, x + 46, y + 68], fill=fg, width=4)
-    elif kind == "calf":
-        draw.rectangle([x + 26, y + 66, x + 58, y + 74], outline=accent, width=3)
-        draw.ellipse([x + 36, y + 12, x + 48, y + 24], fill=fg)
-        draw.line([x + 42, y + 24, x + 42, y + 46, x + 38, y + 64], fill=fg, width=4)
-        draw.line([x + 42, y + 46, x + 46, y + 64], fill=fg, width=4)
-    elif kind == "press":
-        draw.line([x + 14, y + 56, x + 70, y + 56], fill=accent, width=4)
-        draw.ellipse([x + 18, y + 42, x + 28, y + 52], fill=fg)
-        draw.line([x + 28, y + 50, x + 56, y + 50], fill=fg, width=4)
-        draw.line([x + 38, y + 50, x + 38, y + 24], fill=fg, width=4)
-        draw.line([x + 24, y + 24, x + 52, y + 24], fill=accent, width=4)
-    elif kind == "pull":
-        draw.line([x + 16, y + 18, x + 68, y + 18], fill=accent, width=4)
-        draw.ellipse([x + 36, y + 26, x + 48, y + 38], fill=fg)
-        draw.line([x + 42, y + 38, x + 42, y + 60, x + 34, y + 74], fill=fg, width=4)
-        draw.line([x + 42, y + 60, x + 50, y + 74], fill=fg, width=4)
-        draw.line([x + 42, y + 42, x + 26, y + 18], fill=fg, width=3)
-        draw.line([x + 42, y + 42, x + 58, y + 18], fill=fg, width=3)
-    else:  # squat
-        draw.line([x + 12, y + 28, x + 72, y + 28], fill=accent, width=4)
-        draw.ellipse([x + 36, y + 14, x + 48, y + 26], fill=fg)
-        draw.line([x + 42, y + 26, x + 42, y + 46, x + 30, y + 58, x + 32, y + 72], fill=fg, width=4)
-        draw.line([x + 42, y + 46, x + 54, y + 58, x + 52, y + 72], fill=fg, width=4)
-
-
-def render_routine_png(title: str, exercises: list[dict[str, str]], today_str: str) -> bytes:
-    """Genera tarjeta PNG en tema carbon oscuro + rojo deportivo con stickman (sin RIR)."""
-    width = 1200
-    pad = 40
-    bg_color = (18, 16, 16)          # #121010 carbon
-    card_color = (29, 24, 24)        # #1d1818
-    border_color = (51, 40, 40)      # #332828
-    accent = (239, 68, 68)           # #ef4444 rojo
-    pill_bg = (41, 32, 32)           # #292020
-    pill_red_bg = (69, 26, 26)       # rojo oscuro sutil
-    pill_red_fg = (252, 165, 165)    # rojo claro legible
-    text_main = (250, 250, 249)      # #fafaf9
-    text_muted = (168, 162, 158)     # #a8a29e
-
-    f_badge = load_font(17, bold=True)
-    f_title = load_font(34, bold=True)
-    f_sub = load_font(20, bold=False)
-    f_ex = load_font(23, bold=True)
-    f_pill = load_font(19, bold=True)
-    f_note = load_font(18, bold=False)
-
-    card_specs = []
-    for ex in exercises:
-        num_sets = parse_series_count(ex["series"])
-        set_pcts = compute_set_percentages(ex["pct"], num_sets)
-        pct_prog = " -> ".join(set_pcts) if len(set(set_pcts)) > 1 else ex["pct"]
-        title_lines = textwrap.wrap(f"{ex['orden']}. {ex['ejercicio']}", width=58) or [ex["ejercicio"]]
-        note_lines = textwrap.wrap(ex["notas"], width=74) if ex["notas"] else []
-        text_h = 22 + len(title_lines) * 30 + 46 + (len(note_lines) * 24 + 8 if note_lines else 0) + 18
-        card_h = max(124, text_h)
-        card_specs.append((ex, title_lines, note_lines, pct_prog, card_h))
-
-    # Header
-    title_lines_hdr = textwrap.wrap(title, width=52) or [title]
-    header_h = 42 + len(title_lines_hdr) * 42 + 44
-    gap = 18
-    body_h = sum(c[4] for c in card_specs) + gap * max(0, len(card_specs) - 1)
-    total_h = pad + header_h + body_h + pad
-
-    img = Image.new("RGB", (width, total_h), bg_color)
-    draw = ImageDraw.Draw(img)
-
-    y = pad
-    draw.rounded_rectangle([pad, y, pad + 355, y + 30], radius=15, fill=pill_red_bg)
-    draw.text((pad + 14, y + 5), "BLOQUE 1 · HIPERTROFIA + POTENCIA", font=f_badge, fill=accent)
-    y += 42
-    for tl in title_lines_hdr:
-        draw.text((pad, y), tl, font=f_title, fill=text_main)
-        y += 42
-    y += 6
-    draw.text(
-        (pad, y),
-        f"Fecha: {today_str}   |   Calentamiento: 8-10 min (bici/remo + movilidad + aproximacion)",
-        font=f_sub,
-        fill=text_muted,
-    )
-    y = pad + header_h
-
-    # Exercise cards
-    for ex, title_lines, note_lines, pct_prog, card_h in card_specs:
-        draw.rounded_rectangle(
-            [pad, y, width - pad, y + card_h],
-            radius=16,
-            fill=card_color,
-            outline=border_color,
-            width=2,
-        )
-        draw.rounded_rectangle([pad, y + 14, pad + 6, y + card_h - 14], radius=3, fill=accent)
-
-        # Stickman icon on the left
-        draw_stickman(draw, classify_icon(ex["ejercicio"]), pad + 24, y + 20, accent, text_main)
-
-        tx = pad + 128
-        cy = y + 20
-        for line in title_lines:
-            draw.text((tx, cy), line, font=f_ex, fill=text_main)
-            cy += 30
-
-        cy += 8
-        pills = [
-            (f"{ex['series']} x {ex['reps']}", pill_bg, text_main),
-            (f"% 1RM: {pct_prog}", pill_red_bg, pill_red_fg),
-            (f"Desc: {ex['descanso']}", pill_bg, text_muted),
-        ]
-        px = tx
-        for label, bg_p, fg_p in pills:
-            bbox = draw.textbbox((0, 0), label, font=f_pill)
-            pw = (bbox[2] - bbox[0]) + 26
-            draw.rounded_rectangle([px, cy, px + pw, cy + 34], radius=8, fill=bg_p)
-            draw.text((px + 13, cy + 6), label, font=f_pill, fill=fg_p)
-            px += pw + 12
-
-        cy += 46
-        for n_line in note_lines:
-            draw.text((tx, cy), n_line, font=f_note, fill=text_muted)
-            cy += 24
-
-        y += card_h + gap
-
-    buf = io.BytesIO()
-    img.save(buf, format="PNG", optimize=True)
-    return buf.getvalue()
-
-
 def svg_icon_html(kind: str) -> str:
     a, t = "#ef4444", "#fafaf9"
     icons = {
@@ -300,7 +124,7 @@ def svg_icon_html(kind: str) -> str:
 
 
 def build_interactive_html(title: str, exercises: list[dict[str, str]], today_str: str) -> str:
-    """Genera un archivo HTML autocontenido (offline) renderizado estaticamente para que funcione incluso en iPhone/iOS."""
+    """Genera la web interactiva de la rutina del dia (Carbon + Rojo + Stickman + % 1RM por serie + autoguardado)."""
     ex_payload = []
     cards_html_parts: list[str] = []
 
@@ -329,22 +153,27 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
                 f"""          <div class="set-row">
             <span class="set-label">Serie {s + 1}</span>
             <span class="pct-pill">{target_pct}</span>
-            <input data-ex="{idx}" data-set="{s}" data-f="kg" type="text" placeholder="kg" />
-            <input data-ex="{idx}" data-set="{s}" data-f="reps" type="text" placeholder="{reps_ph}" />
+            <input data-key="ex-{idx}-s-{s}-kg" data-ex="{idx}" data-set="{s}" data-f="kg" type="text" inputmode="decimal" placeholder="kg" />
+            <input data-key="ex-{idx}-s-{s}-reps" data-ex="{idx}" data-set="{s}" data-f="reps" type="text" inputmode="numeric" placeholder="{reps_ph}" />
           </div>"""
             )
 
-        notas_part = f" · {html.escape(ex['notas'])}" if ex["notas"] else ""
+        notas_part = f'<div class="note">{html.escape(ex["notas"])}</div>' if ex["notas"] else ""
         cards_html_parts.append(
             f"""      <div class="card">
-        <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
-          <div style="background:#261e1e;border-radius:10px;padding:4px;flex-shrink:0;">{svg_icon_html(icon_kind)}</div>
-          <div style="flex:1;min-width:0;">
-            <div class="ex-head" style="margin-bottom:2px;">
+        <div class="ex-top">
+          <div class="icon-box">{svg_icon_html(icon_kind)}</div>
+          <div class="ex-info">
+            <div class="ex-head">
               <div class="ex-title"><span>{html.escape(ex['orden'])}.</span> {html.escape(ex['ejercicio'])}</div>
-              <a class="yt" href="{yt_url}" target="_blank">YouTube ↗</a>
+              <a class="yt" href="{yt_url}" target="_blank" rel="noopener">YouTube ↗</a>
             </div>
-            <div class="meta" style="margin-bottom:0;">{num_sets} x {html.escape(ex['reps'])} · Desc: {html.escape(ex['descanso'])}{notas_part}</div>
+            <div class="pills">
+              <span class="pill">{num_sets} x {html.escape(ex['reps'])}</span>
+              <span class="pill pill-red">% 1RM: {html.escape(ex['pct'])}</span>
+              <span class="pill pill-muted">Desc: {html.escape(ex['descanso'])}</span>
+            </div>
+            {notas_part}
           </div>
         </div>
 {chr(10).join(set_rows)}
@@ -355,13 +184,14 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
     safe_title = html.escape(title)
     safe_date = html.escape(today_str)
     static_cards_html = "\n".join(cards_html_parts)
+    storage_key = f"rutina-{today_str}"
 
     return f"""<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Registro — {safe_title}</title>
+  <title>{safe_title} — {safe_date}</title>
   <style>
     :root {{
       --bg: #121010;
@@ -383,7 +213,7 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
       color: var(--text);
       line-height: 1.4;
     }}
-    .wrap {{ max-width: 720px; margin: 0 auto; }}
+    .wrap {{ max-width: 720px; margin: 0 auto; padding-bottom: 32px; }}
     .badge {{
       display: inline-block;
       background: var(--accent-soft);
@@ -395,7 +225,7 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
       border-radius: 999px;
       margin-bottom: 8px;
     }}
-    h1 {{ font-size: 20px; margin: 0 0 4px; }}
+    h1 {{ font-size: 20px; margin: 0 0 6px; }}
     .sub {{ font-size: 13px; color: var(--muted); margin: 0 0 16px; }}
     .card {{
       background: var(--card);
@@ -414,17 +244,24 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 9px 10px;
-      font-size: 14px;
+      font-size: 15px;
     }}
     input:focus {{ outline: none; border-color: var(--accent); }}
+    .ex-top {{ display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }}
+    .icon-box {{ background: var(--card2); border-radius: 10px; padding: 4px; flex-shrink: 0; }}
+    .ex-info {{ flex: 1; min-width: 0; }}
     .ex-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }}
     .ex-title {{ font-size: 15px; font-weight: 700; }}
     .ex-title span {{ color: var(--accent); }}
     .yt {{ color: var(--red-light); font-size: 12px; text-decoration: none; white-space: nowrap; }}
-    .meta {{ font-size: 12px; color: var(--muted); margin-bottom: 10px; }}
+    .pills {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }}
+    .pill {{ font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--card2); color: var(--text); }}
+    .pill-red {{ background: var(--accent-soft); color: var(--red-light); }}
+    .pill-muted {{ color: var(--muted); }}
+    .note {{ font-size: 12px; color: var(--muted); }}
     .set-row {{
       display: grid;
-      grid-template-columns: 62px 58px 1fr 1fr;
+      grid-template-columns: 58px 56px 1fr 1fr;
       gap: 8px;
       align-items: center;
       margin-bottom: 8px;
@@ -436,15 +273,15 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
       text-align: center;
       background: var(--accent-soft);
       color: var(--red-light);
-      padding: 5px 4px;
+      padding: 6px 4px;
       border-radius: 6px;
     }}
     .actions {{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }}
     button {{
       border: none;
       border-radius: 10px;
-      padding: 12px 16px;
-      font-size: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
     }}
@@ -464,19 +301,19 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
 </head>
 <body>
   <div class="wrap">
-    <div class="badge">PLANILLA INTERACTIVA · {safe_date}</div>
+    <div class="badge">BLOQUE 1 · {safe_date}</div>
     <h1>{safe_title}</h1>
-    <p class="sub">Abrí este archivo en <b>Safari / Chrome</b> para usar el botón <b>Copiar registro</b> al terminar.</p>
+    <p class="sub">Calentamiento: 8-10 min (bici/remo + movilidad + aproximación). Tus datos se guardan solos en el celu mientras entrenás.</p>
 
     <div class="card">
       <div class="grid2">
         <div>
           <label for="peso">Peso corporal en ayunas (kg)</label>
-          <input id="peso" type="text" placeholder="Ej: 78.5" />
+          <input id="peso" data-key="peso" type="text" inputmode="decimal" placeholder="Ej: 78.5" />
         </div>
         <div>
           <label for="rodilla">Molestia rodilla derecha (0-10)</label>
-          <input id="rodilla" type="number" min="0" max="10" placeholder="0" />
+          <input id="rodilla" data-key="rodilla" type="number" inputmode="numeric" min="0" max="10" placeholder="0" />
         </div>
       </div>
     </div>
@@ -497,6 +334,21 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
     const TITLE = {json.dumps(title, ensure_ascii=False)};
     const DATE = {json.dumps(today_str, ensure_ascii=False)};
     const EXERCISES = {ex_json};
+    const STORAGE_KEY = {json.dumps(storage_key, ensure_ascii=False)};
+
+    // Restaurar y autoguardar en localStorage
+    (function initStorage() {{
+      try {{
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{{}}");
+        document.querySelectorAll("input[data-key]").forEach(inp => {{
+          if (saved[inp.dataset.key] !== undefined) inp.value = saved[inp.dataset.key];
+          inp.addEventListener("input", () => {{
+            saved[inp.dataset.key] = inp.value;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+          }});
+        }});
+      }} catch (e) {{}}
+    }})();
 
     function buildText() {{
       const peso = document.getElementById("peso").value.trim() || "__";
@@ -548,47 +400,52 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
 """
 
 
-def send_gmail(
+def send_gmail_notification(
     gmail_user: str,
     gmail_app_password: str,
     to_email: str,
     title: str,
     today_str: str,
-    png_bytes: bytes,
-    html_log: str,
-    day_slug: str,
+    pages_url: str,
 ) -> None:
     msg = EmailMessage()
     msg["Subject"] = f"🏋️ {title} ({today_str})"
     msg["From"] = gmail_user
     msg["To"] = to_email
 
-    msg.set_content(
-        f"{title} ({today_str})\n\n"
-        "Adjunto encontras la imagen de la rutina y el archivo HTML interactivo para anotar tus pesos por serie."
-    )
+    msg.set_content(f"{title} ({today_str})\n\nAbrí tu rutina interactiva acá: {pages_url}")
 
     msg.add_alternative(
         f"""<!DOCTYPE html>
 <html>
-<body style="margin:0;padding:0;background:#121010;">
-  <img src="cid:rutina_png" alt="{html.escape(title)}" style="width:100%;max-width:720px;height:auto;display:block;margin:0 auto;" />
+<body style="margin:0;padding:0;background:#121010;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#121010;padding:24px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;background:#1d1818;border:1px solid #382b2b;border-left:4px solid #ef4444;border-radius:14px;padding:24px;">
+          <tr>
+            <td>
+              <div style="display:inline-block;background:#451a1a;color:#ef4444;font-size:11px;font-weight:700;letter-spacing:0.06em;padding:4px 10px;border-radius:999px;margin-bottom:10px;">
+                RUTINA DE HOY · {html.escape(today_str)}
+              </div>
+              <h1 style="margin:0 0 10px;font-size:20px;color:#fafaf9;line-height:1.3;">
+                {html.escape(title)}
+              </h1>
+              <p style="margin:0 0 22px;font-size:14px;color:#a8a29e;line-height:1.5;">
+                Tocá el botón para abrir la planilla en tu navegador, ver los ejercicios con % 1RM por serie y anotar tus pesos.
+              </p>
+              <a href="{html.escape(pages_url)}" style="display:block;text-align:center;background:#ef4444;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 20px;border-radius:10px;">
+                Abrir planilla de hoy →
+              </a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>""",
         subtype="html",
-    )
-
-    # Embeber PNG inline en el cuerpo HTML
-    html_part = msg.get_payload()[1]
-    html_part.add_related(png_bytes, maintype="image", subtype="png", cid="rutina_png")
-
-    # Adjuntar tambien PNG + HTML interactivo
-    msg.add_attachment(png_bytes, maintype="image", subtype="png", filename=f"rutina-{day_slug}.png")
-    msg.add_attachment(
-        html_log.encode("utf-8"),
-        maintype="text",
-        subtype="html",
-        filename=f"registro-{day_slug}.html",
     )
 
     context = ssl.create_default_context()
@@ -598,9 +455,11 @@ def send_gmail(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Envia tarjeta PNG y planilla HTML interactiva por Gmail.")
+    parser = argparse.ArgumentParser(description="Genera planilla web de rutina y envia notificacion por Gmail.")
     parser.add_argument("--dia", default=os.environ.get("DIA", "").strip(), help='Ej: "Día 1"')
-    parser.add_argument("--dry-run", action="store_true", help="Guarda preview local sin enviar correo.")
+    parser.add_argument("--output", default="site/index.html", help="Ruta de salida del HTML generado.")
+    parser.add_argument("--only-build", action="store_true", help="Solo genera el HTML sin enviar mail.")
+    parser.add_argument("--only-email", action="store_true", help="Solo envia el mail sin regenerar HTML.")
     args = parser.parse_args()
 
     now_arg = dt.datetime.now(ARG_TZ)
@@ -612,37 +471,37 @@ def main() -> int:
     markdown_text = RUTINA_PATH.read_text(encoding="utf-8")
     title, exercises = extract_day_section(markdown_text, day_label)
     today_str = now_arg.strftime("%d/%m/%Y")
-    ascii_day = unicodedata.normalize("NFKD", day_label).encode("ascii", "ignore").decode("ascii")
-    day_slug = re.sub(r"[^a-z0-9]+", "-", ascii_day.lower()).strip("-")
 
-    png_bytes = render_routine_png(title, exercises, today_str)
-    html_log = build_interactive_html(title, exercises, today_str)
+    if not args.only_email:
+        html_page = build_interactive_html(title, exercises, today_str)
+        out_path = Path(args.output)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(html_page, encoding="utf-8")
+        print(f"Planilla generada en {out_path}")
 
-    if args.dry_run:
-        Path(f"rutina-{day_slug}.png").write_bytes(png_bytes)
-        Path(f"registro-{day_slug}.html").write_text(html_log, encoding="utf-8")
-        print(f"Guardados rutina-{day_slug}.png y registro-{day_slug}.html")
+    if args.only_build:
         return 0
 
     gmail_user = os.environ.get("GMAIL_USER", "").strip()
     gmail_app_password = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
     gmail_to = os.environ.get("GMAIL_TO", "").strip() or gmail_user
+    base_url = os.environ.get("PAGES_URL", "").strip() or DEFAULT_PAGES_URL
+    cache_bust = now_arg.strftime("%Y%m%d%H%M")
+    pages_url = f"{base_url.rstrip('/')}/?v={cache_bust}"
 
     if not gmail_user or not gmail_app_password:
         print("Error: faltan GMAIL_USER o GMAIL_APP_PASSWORD.", file=sys.stderr)
         return 1
 
-    send_gmail(
+    send_gmail_notification(
         gmail_user=gmail_user,
         gmail_app_password=gmail_app_password,
         to_email=gmail_to,
         title=title,
         today_str=today_str,
-        png_bytes=png_bytes,
-        html_log=html_log,
-        day_slug=day_slug,
+        pages_url=pages_url,
     )
-    print(f"Rutina enviada por Gmail a {gmail_to}: {title}")
+    print(f"Notificacion enviada por Gmail a {gmail_to}: {title} -> {pages_url}")
     return 0
 
 

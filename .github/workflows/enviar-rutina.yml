@@ -18,9 +18,21 @@ on:
           - "Día 4"
         default: ""
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
-  enviar-rutina:
+  publicar-y-notificar:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
@@ -30,13 +42,39 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar Pillow para generar tarjeta PNG
-        run: pip install --quiet pillow
+      - name: Generar planilla web del dia
+        id: build
+        env:
+          DIA: ${{ inputs.dia }}
+        run: |
+          python3 scripts/enviar-rutina.py --only-build --output site/index.html
+          if [ -f site/index.html ]; then
+            echo "has_routine=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_routine=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Enviar rutina del dia por Gmail
+      - name: Configurar GitHub Pages
+        if: steps.build.outputs.has_routine == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Subir artefacto de Pages
+        if: steps.build.outputs.has_routine == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Desplegar en GitHub Pages
+        if: steps.build.outputs.has_routine == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Enviar notificacion por Gmail
+        if: steps.build.outputs.has_routine == 'true'
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           GMAIL_TO: ${{ secrets.GMAIL_TO }}
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
           DIA: ${{ inputs.dia }}
-        run: python3 scripts/enviar-rutina.py
+        run: python3 scripts/enviar-rutina.py --only-email
