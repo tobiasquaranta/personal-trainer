@@ -1,4 +1,4 @@
-name: Enviar rutina diaria por Telegram
+name: Enviar rutina diaria por Gmail
 
 on:
   schedule:
@@ -33,9 +33,10 @@ jobs:
       - name: Instalar Pillow para generar tarjeta PNG
         run: pip install --quiet pillow
 
-      - name: Enviar rutina del dia
+      - name: Enviar rutina del dia por Gmail
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_TO: ${{ secrets.GMAIL_TO }}
           DIA: ${{ inputs.dia }}
         run: python3 scripts/enviar-rutina.py
