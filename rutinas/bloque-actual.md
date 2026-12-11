@@ -2,8 +2,8 @@
 
 - **Duración:** 6 semanas (Semanas 1-5 acumulación/intensificación + Semana 6 descarga)
 - **Frecuencia:** 4 días/semana (Lun / Mar / Jue / Vie) — 60-75 min por sesión
-- **Objetivo:** Ganancia de masa muscular + desarrollo de potencia (tasa de desarrollo de fuerza / RFD)
-- **Nota articular (LCM rodilla derecha):** Alta médica completa. En Semanas 1-2 mantener saltos estrictamente lineales (sin cambios de dirección), priorizar alineación rodilla-pie (evitar valgo dinámico) y frenar o sustituir ante cualquier molestia medial punzante.
+- **Objetivo:** **Llegar a 100 kg de peso corporal (+8 kg desde 92 kg) lo más rápido posible sin perder potencia** (hipertrofia prioritaria en grandes grupos musculares + mantenimiento/mejora de la tasa de desarrollo de fuerza / RFD)
+- **Nota articular (LCM rodilla derecha):** Alta médica completa. En Semanas 1-2 mantener saltos estrictamente lineales (sin cambios de dirección), priorizar alineación rodilla-pie (evitar valgo dinámico) y frenar o sustituir ante cualquier molestia medial punzante. **Importante al subir de peso (92 → 100 kg):** el impacto excéntrico al aterrizar aumenta con tu peso corporal; bajar siempre caminando del cajón y mantener técnica limpia.
 
 ---
 
@@ -69,12 +69,16 @@
 
 ---
 
-## Criterios de Progresión y Descarga
-- **Bloque de potencia:** No se busca fatiga. Cuando domines la ejecución con velocidad alta y aterrizaje/control limpio, podés subir ligeramente la altura del cajón o la carga (en press dinámico/swing) manteniendo la velocidad.
-- **Bloque de hipertrofia (Progresión doble):**
-  - Mantené el peso hasta completar el tope superior del rango de repeticiones en todas las series con el RIR objetivo.
-  - En la siguiente sesión, subí **2.5 kg** (tren superior / aislados) o **2.5–5 kg** (compuestos de tren inferior) y volvé al extremo inferior del rango.
+## Criterios de Progresión, Volumen (Meta 100 kg) y Control de Potencia
+- **Bloque de potencia (no negociable al subir de peso):** Siempre primero con el SNC fresco. No se busca fatiga; se busca **máxima intención de velocidad**. Cuando domines la ejecución con velocidad alta y aterrizaje/control limpio, podés subir ligeramente la altura del cajón o la carga (en press dinámico/swing) manteniendo la velocidad.
+- **Intención explosiva en básicos de hipertrofia:** En Sentadilla, Press banca, Remo, RDL, Dominadas/Jalón y Press militar, realizá siempre **excéntrica controlada (2-3 s) + concéntrica con máxima intención de velocidad**. Esto estimula fibras tipo II (mayor potencial de hipertrofia) y evita volverte lento al ganar masa muscular.
+- **Aprovechamiento del superávit (+500 kcal) hacia 100 kg:**
+  - **Progresión doble agresiva:** Apenas completes el tope superior del rango en todas las series con el RIR objetivo, subí **2.5 kg** (tren superior / aislados) o **2.5–5 kg** (compuestos de tren inferior) en la siguiente sesión.
+  - **Volumen progresivo en Semanas 3-5:** Si la recuperación y el sueño (8-9 h) están sólidos, sumá **+1 serie efectiva** en los compuestos grandes que más masa aportan (Sentadilla, Prensa, Press banca, Remo, RDL, Dominadas/Jalón).
+- **Control quincenal de potencia relativa (W/kg):**
+  - Cada 2 semanas registrá tu altura de Box Jump limpio o distancia de Broad Jump.
+  - Si tu peso corporal subió (+1 a +2 kg) y **mantenés la misma altura/distancia**, tu potencia absoluta (Watts) está subiendo. Si notás pérdida clara de chispa o velocidad, priorizá descanso/sueño o moderá el superávit antes de seguir empujando peso.
 - **Esquema semanal de esfuerzo:**
   - **Semanas 1-2:** RIR 2 en la mayoría de ejercicios (adaptación y control articular).
-  - **Semanas 3-5:** RIR 1 en compuestos y RIR 0-1 en aislados seguros.
-  - **Semana 6 (Descarga):** Reducir series a la mitad (50% del volumen) manteniendo la carga y dejando RIR 3-4.
+  - **Semanas 3-5:** RIR 1 en compuestos y RIR 0-1 en aislados seguros (+1 serie opcional en básicos principales).
+  - **Semana 6 (Descarga):** Reducir series a la mitad (50% del volumen) manteniendo la carga y dejando RIR 3-4 para disipar fatiga y expresar el pico de potencia.

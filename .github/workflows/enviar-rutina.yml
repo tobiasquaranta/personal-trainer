@@ -2,8 +2,10 @@ name: Enviar rutina diaria por Gmail
 
 on:
   schedule:
-    # 08:00 AM Argentina (UTC-3) = 11:00 UTC — Lunes, Martes, Jueves y Viernes
-    - cron: "0 11 * * 1,2,4,5"
+    # 07:17 AM Argentina (UTC-3) = 10:17 UTC — Lunes, Martes, Jueves y Viernes
+    # Se usa minuto impar (:17) y 43 min antes de las 08:00 para evitar la cola de :00 en GitHub Actions
+    # y garantizar que el mail llegue entre 07:20 y 08:00 AM ART (en lugar de ~09:30 AM).
+    - cron: "17 10 * * 1,2,4,5"
   workflow_dispatch:
     inputs:
       dia:
@@ -47,6 +49,7 @@ jobs:
         env:
           DIA: ${{ inputs.dia }}
         run: |
+          python3 scripts/enviar-rutina.py --validate-icons
           python3 scripts/enviar-rutina.py --only-build --output site/index.html
           if [ -f site/index.html ]; then
             echo "has_routine=true" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "exact": {
+    "saltos al cajon (box jump)": "box-jump",
+    "sentadilla trasera con barra (o hack squat)": "barbell-squat",
+    "prensa de piernas (pies bajos/medios)": "leg-press",
+    "sentadilla bulgara con mancuernas": "bulgarian-split-squat",
+    "curl femoral sentado": "seated-leg-curl",
+    "elevacion de talones de pie (gemelos)": "standing-calf-raise",
+    "lanzamiento balon medicinal pecho (o press dinamico)": "medball-chest-pass",
+    "press banca plano con barra": "bench-press",
+    "remo con barra o remo pecho apoyado (t-bar / maquina)": "chest-supported-row",
+    "press inclinado con mancuernas (30°)": "incline-dumbbell-press",
+    "elevaciones laterales con mancuernas o polea": "lateral-raise",
+    "extension de triceps en polea sobre cabeza (cuerda)": "overhead-triceps-extension",
+    "curl de biceps con barra z o mancuernas": "biceps-curl",
+    "broad jump (salto horizontal) o kettlebell swing": "broad-jump",
+    "peso muerto rumano (rdl) con barra": "romanian-deadlift",
+    "zancadas caminando o step-up controlado con mancuernas": "walking-lunge",
+    "extension de cuadriceps en maquina": "leg-extension",
+    "curl femoral tumbado": "lying-leg-curl",
+    "pallof press en polea (anti-rotacion)": "pallof-press",
+    "slam con balon medicinal o dominadas explosivas": "medball-slam",
+    "dominadas lastradas o jalon al pecho pesado": "pull-up",
+    "press militar con barra o mancuernas sentado": "overhead-press",
+    "remo en polea baja (agarre neutro o ancho)": "seated-cable-row",
+    "cruces en polea o peck deck": "cable-fly",
+    "face pull o pajaros en maquina (deltoides posterior)": "face-pull",
+    "curl martillo + press frances (superserie opcional)": "arm-superset"
+  },
+  "rules": [
+    {
+      "match_any": [
+        "box jump",
+        "salto al cajon",
+        "saltos al cajon"
+      ],
+      "icon": "box-jump"
+    },
+    {
+      "match_any": [
+        "broad jump",
+        "salto horizontal",
+        "kettlebell swing"
+      ],
+      "icon": "broad-jump"
+    },
+    {
+      "match_any": [
+        "slam con balon",
+        "medball slam",
+        "ball slam"
+      ],
+      "icon": "medball-slam"
+    },
+    {
+      "match_any": [
+        "lanzamiento balon",
+        "chest pass",
+        "press dinamico"
+      ],
+      "icon": "medball-chest-pass"
+    },
+    {
+      "match_any": [
+        "bulgara"
+      ],
+      "icon": "bulgarian-split-squat"
+    },
+    {
+      "match_any": [
+        "zancada",
+        "step-up",
+        "estocada"
+      ],
+      "icon": "walking-lunge"
+    },
+    {
+      "match_any": [
+        "prensa de piernas",
+        "prensa"
+      ],
+      "icon": "leg-press"
+    },
+    {
+      "match_any": [
+        "extension de cuadriceps",
+        "sillon de cuadriceps"
+      ],
+      "icon": "leg-extension"
+    },
+    {
+      "match_any": [
+        "femoral tumbado",
+        "femoral acostado"
+      ],
+      "icon": "lying-leg-curl"
+    },
+    {
+      "match_any": [
+        "femoral sentado",
+        "curl femoral"
+      ],
+      "icon": "seated-leg-curl"
+    },
+    {
+      "match_any": [
+        "peso muerto rumano",
+        "rdl"
+      ],
+      "icon": "romanian-deadlift"
+    },
+    {
+      "match_any": [
+        "peso muerto",
+        "deadlift"
+      ],
+      "icon": "deadlift"
+    },
+    {
+      "match_any": [
+        "hip thrust",
+        "puente de gluteo"
+      ],
+      "icon": "hip-thrust"
+    },
+    {
+      "match_any": [
+        "talones",
+        "gemelo",
+        "soleo"
+      ],
+      "icon": "standing-calf-raise"
+    },
+    {
+      "match_any": [
+        "sentadilla",
+        "hack squat",
+        "squat"
+      ],
+      "icon": "barbell-squat"
+    },
+    {
+      "match_any": [
+        "pallof"
+      ],
+      "icon": "pallof-press"
+    },
+    {
+      "match_any": [
+        "face pull",
+        "pajaros",
+        "deltoides posterior"
+      ],
+      "icon": "face-pull"
+    },
+    {
+      "match_any": [
+        "cruces en polea",
+        "peck deck",
+        "apertura"
+      ],
+      "icon": "cable-fly"
+    },
+    {
+      "match_any": [
+        "elevaciones laterales",
+        "vuelos laterales"
+      ],
+      "icon": "lateral-raise"
+    },
+    {
+      "match_any": [
+        "extension de triceps",
+        "triceps en polea",
+        "press frances"
+      ],
+      "icon": "overhead-triceps-extension"
+    },
+    {
+      "match_any": [
+        "curl martillo",
+        "superserie"
+      ],
+      "icon": "arm-superset"
+    },
+    {
+      "match_any": [
+        "curl de biceps",
+        "curl con barra",
+        "curl con mancuerna"
+      ],
+      "icon": "biceps-curl"
+    },
+    {
+      "match_any": [
+        "remo en polea baja",
+        "remo sentado",
+        "remo gironda"
+      ],
+      "icon": "seated-cable-row"
+    },
+    {
+      "match_any": [
+        "remo con barra",
+        "remo pecho apoyado",
+        "t-bar",
+        "remo"
+      ],
+      "icon": "chest-supported-row"
+    },
+    {
+      "match_any": [
+        "dominada"
+      ],
+      "icon": "pull-up"
+    },
+    {
+      "match_any": [
+        "jalon al pecho",
+        "jalon"
+      ],
+      "icon": "lat-pulldown"
+    },
+    {
+      "match_any": [
+        "fondos",
+        "dips"
+      ],
+      "icon": "dips"
+    },
+    {
+      "match_any": [
+        "press militar",
+        "press hombro",
+        "overhead press"
+      ],
+      "icon": "overhead-press"
+    },
+    {
+      "match_any": [
+        "press inclinado"
+      ],
+      "icon": "incline-dumbbell-press"
+    },
+    {
+      "match_any": [
+        "press banca",
+        "press plano"
+      ],
+      "icon": "bench-press"
+    }
+  ]
+}

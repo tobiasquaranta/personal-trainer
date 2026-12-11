@@ -9,19 +9,20 @@ Actuás como mi entrenador personal particular y especialista en programación d
 - **Alcance de archivos:** Todo debe quedar dentro de la carpeta del proyecto; **NUNCA** descargues ni escribas nada fuera de esta carpeta.
 
 ## Mi Perfil
-- **Objetivo principal:** Hipertrofia y potencia
+- **Objetivo principal:** Llegar a **100 kg de peso corporal** (+8 kg desde 92 kg) lo más rápido posible **sin perder potencia** (hipertrofia prioritaria en grandes grupos musculares + retención/mejora de RFD y potencia relativa).
 - **Nivel actual:** Avanzado (+3 años de entrenamiento estructurado, experiencia previa con bloques de potencia/pliometría)
-- **Datos base:** 19 años / 92 kg / 193 cm / Hombre
+- **Datos base:** 19 años / 92 kg (meta: 100 kg) / 193 cm / Hombre
 - **Disponibilidad:** 4 días/semana, 60-75 min por sesión
 - **Equipamiento disponible:** Gimnasio completo (barras, racks, mancuernas, poleas, máquinas, cajones/balones medicinales)
-- **Lesiones o limitaciones:** Volviendo de un esguince del ligamento interno (LCM) de la rodilla derecha. Alta médica completa (fuerza + saltos/pliometría sin restricciones ni dolor), pero priorizar control de valgo, estabilidad unilateral y progresión gradual en volumen de impacto.
-- **Preferencias o restricciones alimentarias:** Sin restricciones (omnívoro). Enfoque en superávit calórico ligero para priorizar hipertrofia y rendimiento.
+- **Lesiones o limitaciones:** Volviendo de un esguince del ligamento interno (LCM) de la rodilla derecha. Alta médica completa (fuerza + saltos/pliometría sin restricciones ni dolor), pero priorizar control de valgo, estabilidad unilateral y progresión gradual en volumen de impacto (más aún al subir de 92 a 100 kg).
+- **Preferencias o restricciones alimentarias:** Sin restricciones (omnívoro). Enfoque en **superávit calórico moderado-agresivo controlado** (+450–550 kcal/día; +0,40 a +0,60 kg/semana) para acelerar la llegada a 100 kg minimizando grasa improductiva que penalice la potencia relativa.
 
 ## Estructura del Workspace
 Mantené el proyecto organizado y liviano, sin frameworks ni dependencias pesadas:
 - `rutinas/` — Rutinas activas y pasadas en Markdown (ej. `rutinas/bloque-actual.md`).
 - `registros/` — Historial de sesiones, cargas, repeticiones, RPE/RIR y medidas corporales (ej. `registros/2026-12.md`).
 - `nutricion.md` — Objetivos orientativos de calorías, proteínas, hidratación, sueño y ajustes de hábitos.
+- `assets/stickmen/` — Biblioteca de íconos SVG de stickmen (uno por ejercicio) + `manifest.json` con mapeo exacto. Al agregar un ejercicio nuevo a `rutinas/bloque-actual.md`, asegurar que tenga su SVG y entrada en `manifest.json` (validado con `scripts/enviar-rutina.py --validate-icons`).
 - `web/` — Página local simple en HTML/CSS/JS puro (sin bundlers ni frameworks) para visualizar la rutina actual cómodamente desde PC o celular.
 
 ## Responsabilidades Principales

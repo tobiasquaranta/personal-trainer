@@ -23,6 +23,7 @@ import re
 import smtplib
 import ssl
 import sys
+import unicodedata
 import urllib.parse
 from email.message import EmailMessage
 from pathlib import Path
@@ -37,7 +38,10 @@ WEEKDAY_TO_DAY = {
     4: "Día 4",  # Viernes
 }
 
-RUTINA_PATH = Path(__file__).resolve().parent.parent / "rutinas" / "bloque-actual.md"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+RUTINA_PATH = ROOT_DIR / "rutinas" / "bloque-actual.md"
+STICKMEN_DIR = ROOT_DIR / "assets" / "stickmen"
+STICKMEN_MANIFEST_PATH = STICKMEN_DIR / "manifest.json"
 
 
 def extract_day_section(markdown_text: str, day_label: str) -> tuple[str, list[dict[str, str]]]:
@@ -89,42 +93,72 @@ def compute_set_percentages(pct_str: str, num_sets: int) -> list[str]:
     return [f"{round(low + step * i)}%" for i in range(num_sets)]
 
 
-def classify_icon(exercise_name: str) -> str:
-    n = exercise_name.lower()
-    if any(k in n for k in ("salto", "jump", "swing")):
-        return "boxjump"
-    if any(k in n for k in ("búlgara", "bulgara", "zancada", "step-up")):
-        return "bulgarian"
-    if "prensa" in n:
-        return "legpress"
-    if any(k in n for k in ("femoral", "rdl", "peso muerto")):
-        return "legcurl"
-    if any(k in n for k in ("talones", "gemelo")):
-        return "calf"
-    if any(k in n for k in ("press", "banca", "balón", "balon")):
-        return "press"
-    if any(k in n for k in ("remo", "dominada", "jalón", "jalon")):
-        return "pull"
-    return "squat"
+def normalize_exercise_name(name: str) -> str:
+    """Minusculas, sin tildes y espacios colapsados para matcheo deterministico."""
+    decomposed = unicodedata.normalize("NFKD", name)
+    no_accents = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return re.sub(r"\s+", " ", no_accents).strip().lower()
 
 
-def svg_icon_html(kind: str) -> str:
-    a, t = "#ef4444", "#fafaf9"
-    icons = {
-        "boxjump": f'<svg viewBox="0 0 80 80" width="56" height="56"><rect x="44" y="42" width="26" height="28" rx="3" fill="none" stroke="{a}" stroke-width="3"/><circle cx="26" cy="20" r="6" fill="{t}"/><path d="M26 27 L30 40 L18 52 M30 40 L40 48 M26 30 L38 24" stroke="{t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
-        "squat": f'<svg viewBox="0 0 80 80" width="56" height="56"><line x1="12" y1="26" x2="68" y2="26" stroke="{a}" stroke-width="3.5" stroke-linecap="round"/><rect x="14" y="19" width="5" height="14" rx="1.5" fill="{a}"/><rect x="61" y="19" width="5" height="14" rx="1.5" fill="{a}"/><circle cx="40" cy="18" r="6" fill="{t}"/><path d="M40 26 L40 44 L28 54 L30 68 M40 44 L52 54 L50 68" stroke="{t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
-        "legpress": f'<svg viewBox="0 0 80 80" width="56" height="56"><line x1="14" y1="62" x2="40" y2="62" stroke="{a}" stroke-width="3.5" stroke-linecap="round"/><line x1="56" y1="18" x2="68" y2="34" stroke="{a}" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="48" r="5.5" fill="{t}"/><path d="M27 52 L40 56 L48 40 L60 28" stroke="{t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
-        "bulgarian": f'<svg viewBox="0 0 80 80" width="56" height="56"><rect x="10" y="50" width="18" height="18" rx="3" fill="none" stroke="{a}" stroke-width="3"/><circle cx="44" cy="18" r="5.5" fill="{t}"/><path d="M44 25 L44 44 L56 54 L56 68 M44 44 L28 50 L20 50" stroke="{t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
-        "legcurl": f'<svg viewBox="0 0 80 80" width="56" height="56"><path d="M16 48 L48 48 M20 26 L20 48" stroke="{a}" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="24" r="5.5" fill="{t}"/><path d="M26 30 L26 44 L48 44 L44 64" stroke="{t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
-        "calf": f'<svg viewBox="0 0 80 80" width="56" height="56"><rect x="26" y="62" width="28" height="8" rx="2" fill="none" stroke="{a}" stroke-width="3"/><circle cx="40" cy="16" r="5.5" fill="{t}"/><path d="M40 23 L40 44 L36 60 M40 44 L44 60" stroke="{t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
-        "press": f'<svg viewBox="0 0 80 80" width="56" height="56"><line x1="14" y1="56" x2="66" y2="56" stroke="{a}" stroke-width="3.5" stroke-linecap="round"/><line x1="24" y1="24" x2="52" y2="24" stroke="{a}" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="46" r="5" fill="{t}"/><path d="M28 50 L56 50 M38 50 L38 24" stroke="{t}" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>',
-        "pull": f'<svg viewBox="0 0 80 80" width="56" height="56"><line x1="16" y1="18" x2="64" y2="18" stroke="{a}" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="30" r="5.5" fill="{t}"/><path d="M40 36 L40 58 L32 72 M40 58 L48 72 M40 40 L24 18 M40 40 L56 18" stroke="{t}" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>',
-    }
-    return icons.get(kind, icons["squat"])
+def load_stickmen_manifest() -> dict:
+    if not STICKMEN_MANIFEST_PATH.is_file():
+        raise FileNotFoundError(
+            f"No se encontro el manifiesto de stickmen en {STICKMEN_MANIFEST_PATH}"
+        )
+    return json.loads(STICKMEN_MANIFEST_PATH.read_text(encoding="utf-8"))
+
+
+def classify_icon(exercise_name: str, manifest: dict | None = None) -> str:
+    """Resuelve el slug del stickman desde assets/stickmen/manifest.json.
+
+    Primero busca coincidencia exacta por nombre normalizado y luego reglas ordenadas.
+    Si un ejercicio no tiene icono asignado, falla explicitamente en lugar de mostrar
+    un dibujo equivocado.
+    """
+    data = manifest if manifest is not None else load_stickmen_manifest()
+    norm = normalize_exercise_name(exercise_name)
+
+    exact = data.get("exact", {})
+    if norm in exact:
+        return exact[norm]
+
+    for rule in data.get("rules", []):
+        match_all = rule.get("match_all")
+        match_any = rule.get("match_any")
+        if match_all and all(k in norm for k in match_all):
+            return rule["icon"]
+        if match_any and any(k in norm for k in match_any):
+            return rule["icon"]
+
+    raise ValueError(
+        f"Sin stickman asignado para '{exercise_name}' (normalizado: '{norm}'). "
+        f"Agregalo en {STICKMEN_MANIFEST_PATH} y su SVG en {STICKMEN_DIR}."
+    )
+
+
+def svg_icon_html(slug: str) -> str:
+    svg_path = STICKMEN_DIR / f"{slug}.svg"
+    if not svg_path.is_file():
+        raise FileNotFoundError(f"Falta el archivo SVG del stickman: {svg_path}")
+    return svg_path.read_text(encoding="utf-8").strip()
+
+
+def validate_all_routine_icons(markdown_text: str) -> list[tuple[str, str, str]]:
+    """Valida que todos los ejercicios de todos los dias tengan stickman y archivo SVG."""
+    manifest = load_stickmen_manifest()
+    results: list[tuple[str, str, str]] = []
+    for day_label in WEEKDAY_TO_DAY.values():
+        _, exercises = extract_day_section(markdown_text, day_label)
+        for ex in exercises:
+            slug = classify_icon(ex["ejercicio"], manifest)
+            svg_icon_html(slug)  # Verifica que el .svg exista en disco
+            results.append((day_label, ex["ejercicio"], slug))
+    return results
 
 
 def build_interactive_html(title: str, exercises: list[dict[str, str]], today_str: str) -> str:
     """Genera la web interactiva de la rutina del dia (Carbon + Rojo + Stickman + % 1RM por serie + autoguardado)."""
+    manifest = load_stickmen_manifest()
     ex_payload = []
     cards_html_parts: list[str] = []
 
@@ -133,7 +167,7 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
         set_pcts = compute_set_percentages(ex["pct"], num_sets)
         yt_query = urllib.parse.quote_plus(f"{ex['ejercicio']} tecnica gym")
         yt_url = f"https://www.youtube.com/results?search_query={yt_query}"
-        icon_kind = classify_icon(ex["ejercicio"])
+        icon_slug = classify_icon(ex["ejercicio"], manifest)
 
         ex_payload.append(
             {
@@ -162,7 +196,7 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
         cards_html_parts.append(
             f"""      <div class="card">
         <div class="ex-top">
-          <div class="icon-box">{svg_icon_html(icon_kind)}</div>
+          <div class="icon-box" title="{html.escape(icon_slug)}">{svg_icon_html(icon_slug)}</div>
           <div class="ex-info">
             <div class="ex-head">
               <div class="ex-title"><span>{html.escape(ex['orden'])}.</span> {html.escape(ex['ejercicio'])}</div>
@@ -309,7 +343,7 @@ def build_interactive_html(title: str, exercises: list[dict[str, str]], today_st
       <div class="grid2">
         <div>
           <label for="peso">Peso corporal en ayunas (kg)</label>
-          <input id="peso" data-key="peso" type="text" inputmode="decimal" placeholder="Ej: 78.5" />
+          <input id="peso" data-key="peso" type="text" inputmode="decimal" placeholder="Ej: 93.5" />
         </div>
         <div>
           <label for="rodilla">Molestia rodilla derecha (0-10)</label>
@@ -460,7 +494,16 @@ def main() -> int:
     parser.add_argument("--output", default="site/index.html", help="Ruta de salida del HTML generado.")
     parser.add_argument("--only-build", action="store_true", help="Solo genera el HTML sin enviar mail.")
     parser.add_argument("--only-email", action="store_true", help="Solo envia el mail sin regenerar HTML.")
+    parser.add_argument("--validate-icons", action="store_true", help="Valida que todos los ejercicios tengan stickman SVG.")
     args = parser.parse_args()
+
+    markdown_text = RUTINA_PATH.read_text(encoding="utf-8")
+    if args.validate_icons:
+        mappings = validate_all_routine_icons(markdown_text)
+        for day_lbl, ex_name, slug in mappings:
+            print(f"[{day_lbl}] {ex_name} -> {slug}.svg")
+        print(f"OK: {len(mappings)} ejercicios validados con stickman SVG.")
+        return 0
 
     now_arg = dt.datetime.now(ARG_TZ)
     day_label = args.dia or WEEKDAY_TO_DAY.get(now_arg.weekday())
@@ -468,7 +511,6 @@ def main() -> int:
         print(f"Hoy ({now_arg.strftime('%A %Y-%m-%d')}) es dia de descanso. No se envia mail.")
         return 0
 
-    markdown_text = RUTINA_PATH.read_text(encoding="utf-8")
     title, exercises = extract_day_section(markdown_text, day_label)
     today_str = now_arg.strftime("%d/%m/%Y")
 
