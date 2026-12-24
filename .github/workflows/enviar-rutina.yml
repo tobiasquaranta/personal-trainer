@@ -1,11 +1,7 @@
 name: Enviar rutina diaria por Gmail
 
 on:
-  schedule:
-    # 07:17 AM Argentina (UTC-3) = 10:17 UTC — Lunes, Martes, Jueves y Viernes
-    # Se usa minuto impar (:17) y 43 min antes de las 08:00 para evitar la cola de :00 en GitHub Actions
-    # y garantizar que el mail llegue entre 07:20 y 08:00 AM ART (en lugar de ~09:30 AM).
-    - cron: "17 10 * * 1,2,4,5"
+  # Schedule desactivado: el envío diario a las 08:00 AM ART se realiza directamente vía Antigravity + Gmail.
   workflow_dispatch:
     inputs:
       dia:
